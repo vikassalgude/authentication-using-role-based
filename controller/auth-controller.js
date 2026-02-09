@@ -60,7 +60,7 @@ const loginUser=async(req,res)=>{
         if(!isPasswordmatch){
             return res.status(400).json({
                 success:false,
-                message:"invalid crendetials"
+                message:"invalid credentials"
             })
         }
         //create a user token
@@ -78,11 +78,37 @@ const loginUser=async(req,res)=>{
         })
 
     } catch (error) {
-        res.status(500).json({success:false,message:"some error occured try again"})
+        res.status(500).json({success:false,message:"some error occurred try again"})
     }
 
 }
+
+const changePassword=async(req,res)=>{
+    try{
+       const userId=req.userInfo.userId;
+       const user=await User.findById(userId);
+       const{oldPassword,newPassword}=req.body;
+       const isPasswordmatch=await bcrypt.compare(oldPassword,user.password);
+       if(!isPasswordmatch){
+        return res.status(400).json({
+            success:false,
+            message:"invalid credentials"
+        })
+       };
+       user.password=await bcrypt.hash(newPassword, 10);
+       await user.save();
+       return res.status(200).json({
+            message:"Password changed successfully",
+            success:true,
+           })
+
+    }catch(error){
+        console.log("error",error);
+        res.status(500).json({success:false,message:"some error occurred try again"})
+    }
+}
 module.exports={
     loginUser,
-    registerUser
+    registerUser,
+    changePassword
 }
